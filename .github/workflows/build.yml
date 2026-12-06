@@ -10,24 +10,23 @@ jobs:
 
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Aceitar licencas Android
+      - name: Verificar Android SDK
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager --sdk_root=$ANDROID_HOME --licenses || true
-
-      - name: Instalar SDK Android
-        run: |
-          $ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-35" "build-tools;35.0.0"
+          echo "Verificando SDK..."
+          ls -la $ANDROID_HOME
+          ls $ANDROID_HOME/platforms
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -35,12 +34,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extrair projeto
-        run: unzip -q NexusUI_Launcher_Projeto (1).zip -d projeto
+        run: unzip -q NexusUI_Launcher_Projeto.zip -d projeto
 
       - name: Compilar APK
         run: gradle -p projeto :app:assembleDebug
 
-      - name: Disponibilizar APK
+      - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: NexusUI-APK
