@@ -17,14 +17,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extrair projeto
-        run: unzip -q "NexusUI_Launcher_Projeto (1).zip" -d projeto
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
-      - name: Tornar gradlew executavel
-        run: chmod +x projeto/gradlew
+      - name: Instalar ferramentas Android
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: unzip -q NexusUI_Launcher_Projeto.zip -d projeto
 
       - name: Compilar APK
-        run: cd projeto && ./gradlew :app:assembleDebug --no-daemon
+        run: gradle -p projeto :app:assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
