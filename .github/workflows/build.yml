@@ -8,39 +8,44 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Verificar Android SDK
+      - name: Verificar SDK
         run: |
-          echo "Verificando SDK..."
-          ls -la $ANDROID_HOME
-          ls $ANDROID_HOME/platforms
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          which sdkmanager
+          sdkmanager --version
+
+      - name: Instalar componentes Android
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extrair projeto
-        run: unzip -q NexusUI_Launcher_Projeto.zip -d projeto
+      - name: Conferir projeto
+        run: |
+          test -f NexusUI_Launcher_Projeto.zip
+          unzip -t NexusUI_Launcher_Projeto.zip
+          unzip -q NexusUI_Launcher_Projeto.zip -d projeto
 
       - name: Compilar APK
         run: gradle -p projeto :app:assembleDebug
 
-      - name: Publicar APK
+      - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: NexusUI-APK
           path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
