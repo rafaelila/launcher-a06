@@ -20,21 +20,38 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platforms;android-35 build-tools;35.0.0 platform-tools
-    
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extrair projeto
-        run: unzip "NexusUI_Launcher_Projeto (1).zip"
+        run: |
+          rm -rf projeto
+          mkdir -p projeto
+          unzip -q "NexusUI_Launcher_Projeto (1).zip" -d projeto
+
+      - name: Localizar projeto Gradle
+        id: gradle
+        shell: bash
+        run: |
+          PROJECT_DIR=$(find projeto -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Nenhum projeto Gradle foi encontrado no ZIP."
+            find projeto -maxdepth 3 -type f -print
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_DIR")
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Projeto Gradle encontrado em: $PROJECT_DIR"
 
       - name: Compilar APK
-        run: gradle -p projeto :app:assembleDebug
+        run: gradle -p "${{ steps.gradle.outputs.dir }}" :app:assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: NexusUI-APK
-          path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.gradle.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
