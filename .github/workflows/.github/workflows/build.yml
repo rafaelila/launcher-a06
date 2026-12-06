@@ -36,9 +36,9 @@ jobs:
 
       - name: Conferir projeto
         run: |
-          test -f NexusUI_Launcher_Projeto (1).zip
-          unzip -t NexusUI_Launcher_Projeto (1).zip
-          unzip -q NexusUI_Launcher_Projeto (1).zip -d projeto
+          test -f "NexusUI_Launcher_Projeto (1).zip"
+          unzip -t "NexusUI_Launcher_Projeto (1).zip"
+          unzip -q "NexusUI_Launcher_Projeto (1).zip" -d projeto
 
       - name: Compilar APK
         run: gradle -p projeto :app:assembleDebug
