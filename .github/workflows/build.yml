@@ -30,7 +30,8 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extrair projeto
-        run: unzip -q NexusUI_Launcher_Projeto.zip -d projeto
+        run: unzip -q NexusUI_Launcher_Projeto (1).zip -d projeto
+        
 
       - name: Compilar APK
         run: gradle -p projeto :app:assembleDebug
